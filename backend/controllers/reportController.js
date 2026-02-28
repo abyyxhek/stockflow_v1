@@ -17,7 +17,19 @@ exports.generateReport = async (req, res) => {
       const price = Number(p.price) || 0;
       return sum + (qty * price);
     }, 0);
+    const totalCost = products.reduce((sum, p) => {
+      const qty = Number(p.quantity) || 0;
+      const costPrice = Number(p.costPrice) || 0;
+      return sum + (qty * costPrice);
+    }, 0);
+    const totalProfit = totalValue - totalCost;
     const lowStockItems = products.filter(p => p.quantity < 10); // Identify items needing attention
+    
+    // Calculate profit for each product
+    const productsWithProfit = products.map(p => ({
+      ...p.toObject(),
+      profit: ((p.price || 0) - (p.costPrice || 0)) * (p.quantity || 0)
+    }));
 
     // 3. Create and Save the Report Document
     const newReport = new Report({
@@ -26,7 +38,10 @@ exports.generateReport = async (req, res) => {
       data: {
         totalProducts,
         totalStockValue: totalValue,
-        lowStockItems
+        totalStockCost: totalCost,
+        totalProfit,
+        lowStockItems,
+        products: productsWithProfit
       }
     });
 

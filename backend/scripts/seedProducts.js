@@ -5,9 +5,9 @@ const Product = require('../models/Product');
 const connectDB = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log('✅ MongoDB Connected');
+    console.log('MongoDB Connected');
   } catch (err) {
-    console.error('❌ Connection failed:', err.message);
+    console.error('Connection failed:', err.message);
     process.exit(1);
   }
 };
@@ -16,7 +16,7 @@ const seedProducts = async () => {
   try {
     // Clear existing products
     await Product.deleteMany({});
-    console.log('🗑️  Cleared existing products');
+    console.log('  Cleared existing products');
 
     // Sample products
     const sampleProducts = [
@@ -28,19 +28,19 @@ const seedProducts = async () => {
     ];
 
     const inserted = await Product.insertMany(sampleProducts);
-    console.log(`✅ Inserted ${inserted.length} products`);
+    console.log(`Inserted ${inserted.length} products`);
     
     // Display inserted products
-    console.log('\n📦 Sample Products:');
+    console.log('\n Sample Products:');
     inserted.forEach(p => {
       console.log(`   - ${p.productId}: ${p.name} (Qty: ${p.quantity}, Price: ₹${p.price})`);
     });
 
   } catch (err) {
-    console.error('❌ Seeding error:', err.message);
+    console.error(' Seeding error:', err.message);
   } finally {
     mongoose.connection.close();
-    console.log('\n✅ Database seeding complete');
+    console.log('\n Database seeding complete');
   }
 };
 

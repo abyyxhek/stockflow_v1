@@ -1,4 +1,5 @@
 require('dotenv').config();
+console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? '✓' : '✗');
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
@@ -30,7 +31,12 @@ app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/reports', require('./routes/managerRoutes'));
 app.use('/api/suppliers', require('./routes/supplierRoutes'));
 app.use('/api/users', require('./routes/userRoutes'));
+app.use('/api/movements', require('./routes/movementRoutes'));
 app.use('/api/manager', require('./routes/managerRoutes'));
+app.use('/api/alerts', require('./routes/alertRoutes'));
+app.use('/api/categories', require('./routes/categoryRoutes'));
+app.use('/api/orders', require('./routes/orderRoutes'));
+app.use('/api/customers', require('./routes/customerRoutes'));
 // Import Routes (We will create these next)
 // app.use('/api/auth', require('./routes/authRoutes'));
 

@@ -13,7 +13,7 @@ const createAdmin = async () => {
     const adminData = {
       userId: "ADM001", // [cite: 59]
       username: "admin", // [cite: 60]
-      password: "$2b$10$UjRBB0f8Y3DthXpTGvjzI.tPhO8sautFHYUhRuLJCEf8KDeLeNJtm", // [cite: 61]
+      password: "admin123", // plain text password - will be hashed below [cite: 61]
       role: "Admin" // [cite: 62]
     };
 
