@@ -6,6 +6,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { AuthProvider } from './context/AuthContext'
 import { NotificationProvider } from './context/NotificationContext'
 import { CartProvider } from './context/CartContext'
+import { PurchaseToastProvider } from './context/PurchaseToastContext'
 import './index.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -15,7 +16,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <AuthProvider>
           <NotificationProvider>
             <CartProvider>
-              <App />
+              <PurchaseToastProvider>
+                <App />
+              </PurchaseToastProvider>
             </CartProvider>
           </NotificationProvider>
         </AuthProvider>
