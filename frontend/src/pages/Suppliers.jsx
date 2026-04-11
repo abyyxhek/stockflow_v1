@@ -11,7 +11,9 @@ const Suppliers = () => {
   const [editId, setEditId] = useState(null);
   const { user } = useAuth();
   const isAdmin = user?.role === 'Admin';
+  const isManager = user?.role === 'Manager';
   const canAddSupplier = user?.role === 'Admin' || user?.role === 'Manager';
+  const canEditSupplier = user?.role === 'Admin' || user?.role === 'Manager';
   const [formData, setFormData] = useState({
     name: '',
     contactPerson: '',
@@ -339,8 +341,8 @@ const Suppliers = () => {
                   )}
                 </div>
 
-                {/* Actions - Only Admin can edit and delete */}
-                {isAdmin && (
+                {/* Actions - Admin and Manager can edit and delete */}
+                {canEditSupplier && (
                   <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border-color)' }}>
                     <button 
                       className="btn btn-secondary" 

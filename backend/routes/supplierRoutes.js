@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const Supplier = require('../models/Supplier');
 const auth = require('../middleware/auth');
+const supplierController = require('../controllers/supplierController');
 
 // Middleware wrapper for authorize
 const authorize = (roles) => {
@@ -9,90 +9,34 @@ const authorize = (roles) => {
     if (!req.user) {
       return res.status(401).json({ msg: 'User not authenticated' });
     }
+    // Debug logging
+    console.log(`[SUPPLIER ROUTES] User Role: '${req.user.role}', Allowed Roles: [${roles.join(', ')}]`);
+    console.log(`[SUPPLIER ROUTES] Role type: ${typeof req.user.role}, Roles array:`, roles);
     if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ msg: 'Access denied' });
+      return res.status(403).json({ msg: `Access denied. Role '${req.user.role}' does not have permission.` });
     }
     next();
   };
 };
 
-// @route   POST api/suppliers
-// @desc    Add a new supplier (Admin and Manager Activity)
-router.post('/', auth, authorize(['Admin', 'Manager']), async (req, res) => {
-  try {
-    const { name, contactPerson, phone, email, address } = req.body;
+// Routes - Order matters! More specific routes first
 
-    // Generate supplierId
-    const supplierId = 'SUP' + Date.now().toString().slice(-6);
+// Get supplier performance summary
+router.get('/performance', auth, authorize(['Admin', 'Manager', 'PurchaseStaff']), supplierController.getSupplierPerformance);
 
-    // Check if supplier exists (by email, if provided)
-    if (email) {
-      let supplier = await Supplier.findOne({ email });
-      if (supplier) return res.status(400).json({ msg: 'Supplier with this email already exists' });
-    }
+// Get all suppliers
+router.get('/', auth, authorize(['Admin', 'Manager', 'PurchaseStaff']), supplierController.getSuppliers);
 
-    const supplier = new Supplier({ supplierId, name, contactPerson, phone, email, address });
-    await supplier.save();
+// Add new supplier
+router.post('/', auth, authorize(['PurchaseStaff', 'Manager']), supplierController.addSupplier);
 
-    res.json({ msg: 'Supplier added successfully', supplier });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
-  }
-});
+// Get single supplier with metrics
+router.get('/:id', auth, authorize(['Admin', 'Manager', 'PurchaseStaff']), supplierController.getSupplier);
 
-// @route   GET api/suppliers
-// @desc    Get all suppliers (Admin and Manager Activity)
-router.get('/', auth, authorize(['Admin', 'Manager']), async (req, res) => {
-  try {
-    const suppliers = await Supplier.find();
-    res.json(suppliers);
-  } catch (err) {
-    res.status(500).json({ msg: "Server Error fetching suppliers" });
-  }
-});
+// Update supplier
+router.put('/:id', auth, authorize(['Admin', 'Manager', 'PurchaseStaff']), supplierController.updateSupplier);
 
-// @route   PUT api/suppliers/:id
-// @desc    Update a supplier
-router.put('/:id', auth, authorize(['Admin']), async (req, res) => {
-  try {
-    const { name, contactPerson, phone, email, address } = req.body;
-
-    // Find supplier
-    let supplier = await Supplier.findById(req.params.id);
-    if (!supplier) return res.status(404).json({ msg: 'Supplier not found' });
-
-    // Update fields
-    if (name) supplier.name = name;
-    if (contactPerson) supplier.contactPerson = contactPerson;
-    if (phone) supplier.phone = phone;
-    if (email) supplier.email = email;
-    if (address) supplier.address = address;
-
-    await supplier.save();
-    res.json({ msg: 'Supplier updated successfully', supplier });
-  } catch (err) {
-    console.error(err.message);
-    if (err.kind === 'ObjectId') return res.status(404).json({ msg: 'Supplier not found' });
-    res.status(500).send('Server Error');
-  }
-});
-
-// @route   DELETE api/suppliers/:id
-// @desc    Delete a supplier by MongoDB _id
-router.delete('/:id', auth, authorize(['Admin']), async (req, res) => {
-  try {
-    const supplier = await Supplier.findByIdAndDelete(req.params.id);
-
-    if (!supplier) {
-      return res.status(404).json({ msg: 'Supplier not found' });
-    }
-
-    res.json({ msg: 'Supplier removed successfully' });
-  } catch (err) {
-    console.error(err.message);
-    res.status(500).send('Server Error');
-  }
-});
+// Delete supplier
+router.delete('/:id', auth, authorize(['Admin', 'Manager']), supplierController.deleteSupplier);
 
 module.exports = router;

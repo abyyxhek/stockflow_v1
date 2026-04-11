@@ -12,7 +12,7 @@ const Profile = () => {
     username: localStorage.getItem('username') || 'User',
     email: localStorage.getItem('email') || 'user@stockflow.com',
     phone: localStorage.getItem('phone') || '',
-    role: localStorage.getItem('role') || 'Storekeeper',
+    role: localStorage.getItem('role') || 'Admin',
     address: {
       street: localStorage.getItem('addressStreet') || '',
       city: localStorage.getItem('addressCity') || '',
@@ -94,7 +94,14 @@ const Profile = () => {
   };
 
   return (
-    <div className="main-content">
+    <div className="main-content" style={{ 
+      maxWidth: 900, 
+      margin: '0 auto',
+      padding: 20,
+      background: '#ffffff',
+      borderRadius: 12,
+      boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+    }}>
       <div className={`page-header ${isLoaded ? 'page-header-loaded' : ''}`}>
         <h1>My Profile</h1>
         <p>Manage your account settings and personal information</p>
@@ -112,7 +119,14 @@ const Profile = () => {
         </div>
       )}
 
-      <div className={`card ${isLoaded ? 'card-loaded' : ''}`} style={{ animationDelay: '0.1s', maxWidth: 700, marginBottom: 20 }}>
+      <div style={{ 
+        maxWidth: 900, 
+        margin: '0 auto 20px',
+        padding: 20,
+        background: '#ffffff',
+        borderRadius: 12,
+        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+      }}>
         <div className="card-body">
           {/* Profile Avatar and Basic Info */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginBottom: 32, paddingBottom: 24, borderBottom: '1px solid var(--border-color)' }}>
@@ -321,7 +335,14 @@ const Profile = () => {
       </div>
 
       {/* Account Summary Card */}
-      <div className={`card ${isLoaded ? 'card-loaded' : ''}`} style={{ animationDelay: '0.2s', maxWidth: 700 }}>
+      <div style={{ 
+        maxWidth: 900, 
+        margin: '0 auto',
+        padding: 20,
+        background: '#ffffff',
+        borderRadius: 12,
+        boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+      }}>
         <div className="card-body">
           <h3 style={{ fontSize: '1.1rem', fontWeight: 600, marginBottom: 16 }}>Account Summary</h3>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>

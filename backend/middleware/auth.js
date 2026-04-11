@@ -23,7 +23,7 @@ const auth = function (req, res, next) {
     next();
   } catch (err) {
     console.error('Token verification error:', err.message);
-    res.status(401).json({ msg: 'Token is not valid', error: err.message });
+    res.status(401).json({ msg: 'Token is not valid' });
   }
 };
 
@@ -33,10 +33,13 @@ const checkRole = (allowedRoles) => {
       return res.status(401).json({ msg: 'User not authenticated' });
     }
 
+    // Debug logging
+    console.log(`Role Check - User Role: '${req.user.role}', Allowed: [${allowedRoles.join(', ')}]`);
+
     // Dynamic check: Does the user's role exist in the allowedRoles array?
     if (!allowedRoles.includes(req.user.role)) {
       return res.status(403).json({
-        msg: `Access denied. Role '${req.user.role}' does not have permission.`
+        msg: `Access denied. Role '${req.user.role}' does not have permission. Allowed roles: [${allowedRoles.join(', ')}]`
       });
     }
 

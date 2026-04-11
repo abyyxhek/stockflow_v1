@@ -15,7 +15,7 @@ const UserSchema = new mongoose.Schema({
   },
   role: { 
     type: String, 
-    enum: ['Admin', 'Manager', 'Storekeeper', 'Customer'],
+    enum: ['Admin', 'Manager', 'SalesStaff', 'PurchaseStaff', 'Customer'],
     required: true 
   },
   // Password reset fields

@@ -14,7 +14,7 @@ const getJwtSecret = () => {
 
 // Generate a unique user ID
 const generateUserId = (role) => {
-  const prefix = role === 'Admin' ? 'ADM' : role === 'Manager' ? 'MGR' : role === 'Customer' ? 'CUS' : 'USR';
+  const prefix = role === 'Admin' ? 'ADM' : role === 'Manager' ? 'MGR' : role === 'Customer' ? 'CUS' : role === 'SalesStaff' ? 'SST' : role === 'PurchaseStaff' ? 'PST' : 'USR';
   const timestamp = Date.now().toString().slice(-4);
   return `${prefix}${timestamp}`;
 };
@@ -49,9 +49,11 @@ const validatePassword = (password) => {
 };
 
 const validateRole = (role) => {
-  const validRoles = ['Admin', 'Manager', 'Storekeeper'];
+  // Only allow creating non-privileged roles through registration
+  // Admin/Manager roles should only be created via internal scripts or admin dashboard
+  const validRoles = ['Admin', 'Manager', 'SalesStaff', 'PurchaseStaff'];
   if (!role || !validRoles.includes(role)) {
-    return 'Invalid role. Must be Admin, Manager, or Storekeeper';
+    return 'Invalid role. Must be Admin, Manager, SalesStaff, or PurchaseStaff';
   }
   return null;
 };
@@ -87,10 +89,13 @@ exports.register = async (req, res) => {
             return res.status(400).json({ msg: passwordError });
         }
 
-        // Validate role
-        const roleError = validateRole(role);
-        if (roleError) {
-            return res.status(400).json({ msg: roleError });
+        // SECURITY: Restrict roles that can be registered via this endpoint
+        // Only allow staff roles - Admin/Manager must be created via admin dashboard or scripts
+        const allowedStaffRoles = ['SalesStaff', 'PurchaseStaff'];
+        if (!role || !allowedStaffRoles.includes(role)) {
+            return res.status(400).json({ 
+                msg: `Invalid role. Only staff roles can be registered: ${allowedStaffRoles.join(', ')}. Contact admin for Manager/Admin access.` 
+            });
         }
 
         // Check if user exists

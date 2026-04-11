@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, UserPlus, AlertCircle, CheckCircle, Package, TrendingUp, Users, ShoppingCart } from 'lucide-react';
+import Particles from '@tsparticles/react';
+import { particlesConfig } from './particlesConfig';
 import API from '../utils/api';
 
 const Register = () => {
-  const [data, setData] = useState({ username: '', password: '', confirmPassword: '', role: 'Storekeeper' });
+  const [data, setData] = useState({ username: '', password: '', confirmPassword: '', role: 'SalesStaff' });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
@@ -45,13 +47,21 @@ const Register = () => {
   };
 
   const roles = [
-    { value: 'Storekeeper', label: 'Storekeeper', desc: 'Manage inventory and stock movements' },
-    { value: 'Manager', label: 'Manager', desc: 'Oversee operations and view reports' },
-    { value: 'Admin', label: 'Admin', desc: 'Full system access and user management' },
+    { value: 'SalesStaff', label: 'Sales Staff', desc: 'Handle billing, returns, and sales transactions' },
+    { value: 'PurchaseStaff', label: 'Purchase Staff', desc: 'Manage supplier orders and purchases' },
   ];
 
   return (
     <div className="auth-container">
+      {/* Particles Background */}
+      <div className="particles-container">
+        <Particles
+          id="tsparticles"
+          options={particlesConfig}
+          className="particles"
+        />
+      </div>
+
       {/* Animated Background Elements */}
       <div className="auth-bg-shapes">
         <div className="shape shape-1"></div>

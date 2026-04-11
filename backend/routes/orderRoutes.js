@@ -9,36 +9,41 @@ const authorize = (roles) => {
     if (!req.user) {
       return res.status(401).json({ msg: 'User not authenticated' });
     }
+    console.log('User role:', req.user.role, 'Required roles:', roles);
     if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ msg: 'Access denied' });
+      return res.status(403).json({ msg: `Access denied. Your role '${req.user.role}' is not in [${roles.join(', ')}]` });
     }
     next();
   };
 };
 
-// Create a new order
-router.post('/', auth, orderController.createOrder);
+// Create a new order (admin, manager, and sales staff can create orders)
+router.post('/', auth, authorize(['Admin', 'Manager', 'SalesStaff']), orderController.createOrder);
 
-// Get all orders (for admin and customers)
-router.get('/', auth, orderController.getAllOrders);
+// Get all orders (for admin, sales staff, purchase staff, and customers)
+router.get('/', auth, authorize(['Admin', 'Manager', 'SalesStaff', 'PurchaseStaff']), orderController.getAllOrders);
 
 // Get orders by customer
 router.get('/customer/:customerId', auth, orderController.getCustomerOrders);
 
-// Get single order
-router.get('/:id', auth, orderController.getOrder);
+// Get single order (admin, manager, and sales staff can view orders)
+router.get('/:id', auth, authorize(['Admin', 'Manager', 'SalesStaff']), orderController.getOrder);
 
 // Update order status
-router.put('/:id/status', auth, authorize(['Admin']), orderController.updateOrderStatus);
+router.put('/:id/status', auth, authorize(['Admin']),
+orderController.updateOrderStatus);
 
 // Cancel order
-router.put('/:id/cancel', auth, orderController.cancelOrder);
+router.put('/:id/cancel', auth, authorize(['Admin', 'Manager']), orderController.cancelOrder);
 
 // Request return for an order
-router.put('/:id/return', auth, orderController.requestReturn);
+router.put('/:id/return', auth, authorize(['Admin', 'Manager', 'SalesStaff', 'Customer']), orderController.requestReturn);
 
-// Process return (admin only)
-router.put('/:id/process-return', auth, authorize(['Admin']), orderController.processReturn);
+// Process return (admin and sales staff)
+router.put('/:id/process-return', auth, authorize(['Admin', 'SalesStaff']), orderController.processReturn);
+
+// Update order (sales staff can update)
+router.put('/:id', auth, authorize(['Admin', 'SalesStaff']), orderController.updateOrder);
 
 // Confirm order (admin only)
 router.put('/:id/confirm', auth, authorize(['Admin']), orderController.confirmOrder);

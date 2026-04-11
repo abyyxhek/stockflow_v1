@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Box, ArrowRight, Eye, EyeOff, AlertCircle, Package, TrendingUp, Users, ShoppingCart } from 'lucide-react';
+import Particles from '@tsparticles/react';
+import { particlesConfig } from './particlesConfig';
 import API from '../utils/api';
 
 const Login = () => {
@@ -28,6 +30,7 @@ const Login = () => {
       localStorage.setItem('token', res.data.token);
       localStorage.setItem('role', res.data.user.role);
       localStorage.setItem('username', res.data.user.username);
+      localStorage.setItem('userId', res.data.user._id || res.data.user.id);
       
       console.log('localStorage token:', localStorage.getItem('token'));
       
@@ -35,7 +38,13 @@ const Login = () => {
       if (res.data.user.role === 'Admin') {
         window.location.href = '/dashboard';
       } else if (res.data.user.role === 'Customer') {
-        window.location.href = '/customer';
+        window.location.href = '/shop';
+      } else if (res.data.user.role === 'SalesStaff') {
+        window.location.href = '/sales';
+      } else if (res.data.user.role === 'PurchaseStaff') {
+        window.location.href = '/purchase';
+      } else if (res.data.user.role === 'Manager') {
+        window.location.href = '/dashboard';
       } else {
         window.location.href = '/products';
       }
@@ -48,6 +57,15 @@ const Login = () => {
 
   return (
     <div className="auth-container">
+      {/* Particles Background */}
+      <div className="particles-container">
+        <Particles
+          id="tsparticles"
+          options={particlesConfig}
+          className="particles"
+        />
+      </div>
+
       {/* Animated Background Elements */}
       <div className="auth-bg-shapes">
         <div className="shape shape-1"></div>

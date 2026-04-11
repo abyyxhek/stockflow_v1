@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Plus, Search, Edit2, Trash2, Package, Download, X, Save } from 'lucide-react';
 import API from '../utils/api';
 import { exportToCSV } from '../utils/csvExport';
+import { useAuth } from '../context/AuthContext';
 
 // Predefined categories with colors
 const CATEGORIES = [
@@ -12,6 +13,7 @@ const CATEGORIES = [
 ];
 
 const Products = () => {
+  const { user } = useAuth();
   const [products, setProducts] = useState([]);
   const [suppliers, setSuppliers] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -19,6 +21,14 @@ const Products = () => {
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editId, setEditId] = useState(null);
+  
+  // Permission checks
+  const isAdmin = user?.role === 'Admin';
+  const isManager = user?.role === 'Manager';
+  const isPurchaseStaff = user?.role === 'PurchaseStaff';
+  const isSalesStaff = user?.role === 'SalesStaff';
+  const canAddProduct = user?.role === 'Admin' || user?.role === 'Manager' || user?.role === 'PurchaseStaff';
+  const canEditProduct = user?.role === 'Admin' || user?.role === 'Manager' || user?.role === 'PurchaseStaff' || user?.role === 'SalesStaff';
   const [formData, setFormData] = useState({
     name: '',
     category: '',
@@ -213,9 +223,11 @@ const Products = () => {
             <button className="btn btn-secondary" onClick={handleExportCSV}>
               <Download size={18} /> Export CSV
             </button>
-            <button className="btn btn-primary" onClick={handleAddClick}>
-              <Plus size={18} /> Add Product
-            </button>
+            {canAddProduct && (
+              <button className="btn btn-primary" onClick={handleAddClick}>
+                <Plus size={18} /> Add Product
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -457,7 +469,7 @@ const Products = () => {
           <Package size={48} style={{ opacity: 0.5, marginBottom: 16 }} />
           <h3>No products found</h3>
           <p>{searchTerm ? 'Try adjusting your search' : 'Add your first product to get started'}</p>
-          {!searchTerm && !showForm && (
+          {!searchTerm && !showForm && canAddProduct && (
             <button className="btn btn-primary" onClick={handleAddClick} style={{ marginTop: 16 }}>
               <Plus size={18} /> Add Product
             </button>
@@ -625,20 +637,24 @@ const Products = () => {
 
                 {/* Actions */}
                 <div style={{ display: 'flex', gap: 8, marginTop: 16, paddingTop: 12, borderTop: '1px solid var(--border-color)' }}>
-                  <button 
-                    className="btn btn-secondary" 
-                    onClick={() => handleEditClick(product)}
-                    style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-                  >
-                    <Edit2 size={16} /> Edit
-                  </button>
-                  <button 
-                    className="btn btn-danger" 
-                    onClick={() => handleDelete(product._id)}
-                    style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
-                  >
-                    <Trash2 size={16} /> Delete
-                  </button>
+                  {canEditProduct && (
+                    <button 
+                      className="btn btn-secondary" 
+                      onClick={() => handleEditClick(product)}
+                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                    >
+                      <Edit2 size={16} /> Edit
+                    </button>
+                  )}
+                  {isAdmin && (
+                    <button 
+                      className="btn btn-danger" 
+                      onClick={() => handleDelete(product._id)}
+                      style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}
+                    >
+                      <Trash2 size={16} /> Delete
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

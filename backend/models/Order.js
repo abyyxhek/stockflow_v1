@@ -27,6 +27,13 @@ const OrderSchema = new mongoose.Schema({
     default: 'Processing'
   },
   paymentMethod: { type: String, default: 'Cash on Delivery' },
+  paymentStatus: { 
+    type: String, 
+    enum: ['Pending', 'Paid', 'Failed', 'Refunded'],
+    default: 'Pending' 
+  },
+  razorpayOrderId: { type: String },
+  razorpayPaymentId: { type: String },
   orderDate: { type: Date, default: Date.now },
   estimatedDelivery: { type: Date },
   confirmedDate: { type: Date },

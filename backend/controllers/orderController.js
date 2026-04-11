@@ -5,7 +5,7 @@ const Movement = require('../models/Movement');
 // Create a new order
 exports.createOrder = async (req, res) => {
   try {
-    const { customerId, customerName, customerEmail, items, totalAmount, deliveryAddress, paymentMethod } = req.body;
+    const { customerId, customerName, customerEmail, items, totalAmount, deliveryAddress, paymentMethod, paymentStatus, razorpayOrderId, razorpayPaymentId } = req.body;
 
     // Generate order ID
     const orderId = 'ORD' + Date.now().toString().slice(-8);
@@ -24,15 +24,33 @@ exports.createOrder = async (req, res) => {
 
     // Create the order - convert customerId to mongoose ObjectId
     const mongoose = require('mongoose');
+    
+    // Validate and convert customerId to ObjectId
+    let customerObjectId;
+    try {
+      if (mongoose.Types.ObjectId.isValid(customerId)) {
+        customerObjectId = new mongoose.Types.ObjectId(customerId);
+      } else {
+        // If customerId is not a valid ObjectId, create a placeholder
+        // This handles cases where 'guest' or custom IDs are passed
+        customerObjectId = new mongoose.Types.ObjectId();
+      }
+    } catch (err) {
+      customerObjectId = new mongoose.Types.ObjectId();
+    }
+    
     const order = new Order({
       orderId,
-      customerId: new mongoose.Types.ObjectId(customerId),
+      customerId: customerObjectId,
       customerName,
       customerEmail,
       items,
       totalAmount,
       deliveryAddress,
       paymentMethod: paymentMethod || 'Cash on Delivery',
+      paymentStatus: paymentStatus || 'Pending',
+      razorpayOrderId: razorpayOrderId || null,
+      razorpayPaymentId: razorpayPaymentId || null,
       estimatedDelivery,
       timeline
     });
@@ -110,10 +128,29 @@ exports.getCustomerOrders = async (req, res) => {
 exports.getOrder = async (req, res) => {
   try {
     const { id } = req.params;
-    const order = await Order.findById(id)
-      .populate('customerId', 'name email')
-      .populate('items.productId', 'name price');
+    const mongoose = require('mongoose');
     
+    let order = null;
+    
+    // First, check if id is a valid MongoDB ObjectId
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      try {
+        order = await Order.findById(id)
+          .populate('customerId', 'name email')
+          .populate('items.productId', 'name price');
+      } catch (err) {
+        // If findById fails, we'll try orderId
+        console.log('findById failed, trying orderId');
+      }
+    }
+    
+    // If not found by _id, try orderId (e.g., ORD98527969)
+    if (!order) {
+      order = await Order.findOne({ orderId: id })
+        .populate('customerId', 'name email')
+        .populate('items.productId', 'name price');
+    }
+
     if (!order) {
       return res.status(404).json({ success: false, message: 'Order not found' });
     }
@@ -462,5 +499,62 @@ exports.getOrdersByStatus = async (req, res) => {
   } catch (error) {
     console.error('Error getting orders by status:', error);
     res.status(500).json({ success: false, message: 'Failed to get orders', error: error.message });
+  }
+};
+
+// Update order (for sales staff)
+exports.updateOrder = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { returnStatus, returnDate } = req.body;
+    const mongoose = require('mongoose');
+
+    // Validate returnStatus if provided
+    const validReturnStatuses = ['Pending', 'Approved', 'Rejected', 'Completed', 'Return Completed'];
+    if (returnStatus && !validReturnStatuses.includes(returnStatus)) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid return status. Must be one of: ' + validReturnStatuses.join(', ') 
+      });
+    }
+
+    // Validate returnDate if provided
+    if (returnDate && isNaN(Date.parse(returnDate))) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Invalid return date format' 
+      });
+    }
+
+    let order = null;
+    
+    // First, check if id is a valid MongoDB ObjectId
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      try {
+        order = await Order.findById(id);
+      } catch (err) {
+        console.log('findById failed, trying orderId');
+      }
+    }
+    
+    // If not found by _id, try orderId (e.g., ORD98527969)
+    if (!order) {
+      order = await Order.findOne({ orderId: id });
+    }
+    
+    if (!order) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    // Update fields
+    if (returnStatus) order.returnStatus = returnStatus;
+    if (returnDate) order.returnDate = returnDate;
+
+    await order.save();
+
+    res.status(200).json({ success: true, order, message: 'Order updated successfully' });
+  } catch (error) {
+    console.error('Error updating order:', error);
+    res.status(500).json({ success: false, message: 'Failed to update order', error: error.message });
   }
 };

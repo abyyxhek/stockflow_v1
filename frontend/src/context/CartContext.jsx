@@ -101,7 +101,7 @@ export const CartProvider = ({ children }) => {
     return cart.reduce((count, item) => count + item.quantity, 0);
   };
 
-  const placeOrder = async (paymentMethod = 'Cash on Delivery') => {
+  const placeOrder = async (paymentMethod = 'Cash on Delivery', paymentDetails = {}) => {
     if (cart.length === 0 || !deliveryAddress) return null;
 
     // Create order object for local storage first
@@ -122,7 +122,10 @@ export const CartProvider = ({ children }) => {
       ],
       customerId: user?._id || user?.id,
       customerName: deliveryAddress.name,
-      paymentMethod: paymentMethod
+      paymentMethod: paymentMethod,
+      paymentStatus: paymentMethod === 'razorpay' ? 'Paid' : 'Pending',
+      razorpayOrderId: paymentDetails.razorpayOrderId || null,
+      razorpayPaymentId: paymentDetails.razorpayPaymentId || null
     };
 
     try {
@@ -143,7 +146,10 @@ export const CartProvider = ({ children }) => {
         items: orderItems,
         totalAmount: getCartTotal(),
         deliveryAddress: { ...deliveryAddress },
-        paymentMethod: paymentMethod
+        paymentMethod: paymentMethod,
+        paymentStatus: paymentMethod === 'razorpay' ? 'Paid' : 'Pending',
+        razorpayOrderId: paymentDetails.razorpayOrderId || null,
+        razorpayPaymentId: paymentDetails.razorpayPaymentId || null
       });
 
       if (response.data.success) {
