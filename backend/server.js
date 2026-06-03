@@ -18,12 +18,12 @@ const connectDB = require('./config/db');
 const app = express();
 
 // Global rate limiter (100 requests per 15 minutes)
-const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  message: { msg: 'Too many requests, please try again later' }
-});
-app.use(globalLimiter);
+// const globalLimiter = rateLimit({
+//   windowMs: 15 * 60 * 1000,
+//   max: 100,
+//   message: { msg: 'Too many requests, please try again later' }
+// });
+// app.use(globalLimiter);
 
 // Auth routes rate limiter ( stricter: 10 requests per 15 minutes)
 const authLimiter = rateLimit({
@@ -35,6 +35,12 @@ const authLimiter = rateLimit({
 // Middleware
 app.use(cors()); // Allows your React frontend to talk to this backend
 app.use(express.json()); // Parses incoming JSON data [cite: 164]
+
+// Logging middleware
+app.use((req, res, next) => {
+  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+  next();
+});
 
 // Error handling for JSON parsing
 app.use((err, req, res, next) => {
@@ -51,7 +57,8 @@ connectDB();
 app.get('/', (req, res) => {
   res.send("Stock Management System Backend is running...");
 });
-app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
+// app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
 // app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/reports', require('./routes/managerRoutes'));
@@ -69,24 +76,7 @@ app.use('/api/payment', require('./routes/paymentRoutes'));
 // Import Routes (We will create these next)
 // app.use('/api/auth', require('./routes/authRoutes'));
 
-// Debug: List all registered routes
-app.get('/api/debug/routes', (req, res) => {
-  const routes = [];
-  app._router.stack.forEach(middleware => {
-    if (middleware.route) {
-      routes.push(Object.keys(middleware.route.methods)[0].toUpperCase() + ' ' + middleware.route.path);
-    } else if (middleware.name === 'router') {
-      middleware.handle.stack.forEach(handler => {
-        if (handler.route) {
-          const path = handler.route.path;
-          const method = Object.keys(handler.route.methods)[0].toUpperCase();
-          routes.push(method + ' ' + middleware.regexp.toString().replace('\\', '').replace('(?=\\/)|$)', '').replace('(?:', '').replace('\\/api', '/api') + path);
-        }
-      });
-    }
-  });
-  res.json({ routes: routes.filter(r => r.includes('/api/')) });
-});
+// Debug: List all registered routes (Removed as it was causing issues)
 
 const PORT = process.env.PORT || 5000;
 
