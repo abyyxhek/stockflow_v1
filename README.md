@@ -65,7 +65,7 @@ stock_management_system/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/abyyxhek/Stock_Flow.git
+   git clone https://github.com/abyyxhek/Stock_Flow_version1.git
    cd stock_management_system
    ```
 
