@@ -11,4 +11,10 @@ const CategorySchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+// Indexes for performance
+CategorySchema.index({ name: 1 });
+CategorySchema.index({ categoryId: 1 });
+CategorySchema.index({ parentId: 1 });
+CategorySchema.index({ isActive: 1 });
+
 module.exports = mongoose.model('Category', CategorySchema);

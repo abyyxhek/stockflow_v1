@@ -25,22 +25,30 @@ exports.getCategory = async (req, res) => {
 exports.createCategory = async (req, res) => {
   try {
     const { name, description, parentId, color, icon } = req.body;
-    
-    // Generate categoryId
-    const count = await Category.countDocuments();
-    const categoryId = `CAT-${String(count + 1).padStart(4, '0')}`;
-    
+
+    if (!name || !name.trim()) {
+      return res.status(400).json({ msg: 'Category name is required' });
+    }
+
+    // Atomically generate categoryId using findOneAndUpdate to avoid race conditions
+    const counter = await Category.findOneAndUpdate(
+      { _id: 'categoryIdCounter' },
+      { $inc: { seq: 1 } },
+      { new: true, upsert: true, setDefaultsOnEmpty: true }
+    );
+    const categoryId = `CAT-${String(counter.seq).padStart(4, '0')}`;
+
     const newCategory = new Category({
       categoryId,
-      name,
-      description,
-      parentId,
-      color,
-      icon
+      name: name.trim(),
+      description: description?.trim() || '',
+      parentId: parentId || null,
+      color: color || '#4f46e5',
+      icon: icon || ''
     });
-    
+
     const savedCategory = await newCategory.save();
-    res.json(savedCategory);
+    res.status(201).json(savedCategory);
   } catch (err) {
     if (err.code === 11000) {
       return res.status(400).json({ msg: 'Category ID already exists' });

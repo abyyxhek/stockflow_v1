@@ -2,17 +2,21 @@ require('dotenv').config();
 
 const requiredEnvVars = ['MONGO_URI', 'JWT_SECRET'];
 const missingVars = requiredEnvVars.filter(v => !process.env[v]);
-if (missingVars.length > 0) {
+if (missingVars.length > 0 && process.env.NODE_ENV !== 'production') {
   console.warn('WARNING: Missing required environment variables:', missingVars.join(', '));
   console.warn('Deployment may fail if these are not set in the Vercel Dashboard.');
 }
 
-console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? '✓' : '✗');
+if (process.env.NODE_ENV !== 'production') {
+  console.log('JWT_SECRET loaded:', process.env.JWT_SECRET ? '✓' : '✗');
+}
 
 const express = require('express');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
+const helmet = require('helmet');
 const connectDB = require('./config/db');
+const { sanitizeBody } = require('./middleware/sanitize');
 // const productRoutes = require('./routes/productRoutes');
 
 const app = express();
@@ -25,40 +29,58 @@ const app = express();
 // });
 // app.use(globalLimiter);
 
-// Auth routes rate limiter ( stricter: 10 requests per 15 minutes)
+// Security: Configure CORS with specific allowed origins
+const allowedOrigins = process.env.NODE_ENV === 'production' 
+  ? [process.env.FRONTEND_URL || 'https://stockflow.vercel.app'].filter(Boolean)
+  : ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:5174'];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'x-auth-token']
+}));
+
+// Auth routes rate limiter (stricter: 10 requests per 15 minutes)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
   message: { msg: 'Too many auth attempts, please try again later' }
 });
 
-// Middleware
-app.use(cors()); // Allows your React frontend to talk to this backend
-app.use(express.json()); // Parses incoming JSON data [cite: 164]
+// Security middleware
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      scriptSrc: ["'self'"],
+      imgSrc: ["'self'", "data:", "https:"]
+    }
+  },
+  crossOriginEmbedderPolicy: false
+}));
 
-// Logging middleware
-app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
-  next();
-});
+// Apply auth rate limiting to auth routes
+app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
 
-// Error handling for JSON parsing
-app.use((err, req, res, next) => {
-  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-    return res.status(400).json({ error: 'Invalid JSON format' });
-  }
-  next();
-});
+// Sanitize request bodies to prevent NoSQL injection
+app.use(sanitizeBody);
 
-// Connect to Database
-connectDB();
-
-// Basic route to test the server
-app.get('/', (req, res) => {
-  res.send("Stock Management System Backend is running...");
-});
-app.use('/api/auth', require('./routes/authRoutes'));
-// app.use('/api/auth', authLimiter, require('./routes/authRoutes'));
+// Remove verbose request logging in production
+if (process.env.NODE_ENV !== 'production') {
+  app.use((req, res, next) => {
+    console.log(`${new Date().toISOString()} - ${req.method} ${req.url}`);
+    next();
+  });
+}
 // app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/reports', require('./routes/managerRoutes'));

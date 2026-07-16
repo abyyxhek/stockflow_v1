@@ -2,11 +2,11 @@ const Product = require('../models/Product');
 const User = require('../models/User');
 const Movement = require('../models/Movement');
 const alertController = require('./alertController');
+const mongoose = require('mongoose');
 
 // Helper function to create automatic stock movement
 const createStockMovement = async (productId, productName, type, quantity, recordedBy) => {
   try {
-    console.log('Creating stock movement:', { productId, type, quantity, recordedBy });
     const movement = new Movement({
       productId,
       type,
@@ -15,7 +15,6 @@ const createStockMovement = async (productId, productName, type, quantity, recor
       date: new Date()
     });
     const saved = await movement.save();
-    console.log('Stock movement created:', saved._id);
     return saved;
   } catch (err) {
     console.error('Error creating stock movement:', err.message);
@@ -87,16 +86,33 @@ exports.getProducts = async (req, res) => {
 exports.updateStock = async (req, res) => {
   const { id, type, amount, reference } = req.body;
   const quantity = parseInt(amount) || 1;
-  
+
+  if (!id) {
+    return res.status(400).json({ msg: 'Product ID is required' });
+  }
+
+  if (!type || !['in', 'out'].includes(type)) {
+    return res.status(400).json({ msg: 'Type must be "in" or "out"' });
+  }
+
+  if (quantity <= 0) {
+    return res.status(400).json({ msg: 'Quantity must be greater than 0' });
+  }
+
   try {
-    const product = await Product.findById(id); // Using MongoDB default _id
+    let product;
+    if (mongoose.Types.ObjectId.isValid(id)) {
+      product = await Product.findById(id);
+    } else {
+      product = await Product.findOne({ productId: id });
+    }
+
     if (!product) return res.status(404).json({ msg: 'Product not found' });
 
     if (type === 'in') {
       product.quantity += quantity;
       await product.save();
-      
-      // Create automatic Stock In movement
+
       await createStockMovement(
         product._id,
         product.name,
@@ -104,13 +120,12 @@ exports.updateStock = async (req, res) => {
         quantity,
         req.user?.username || 'System'
       );
-      
+
     } else if (type === 'out') {
       if (product.quantity < quantity) return res.status(400).json({ msg: 'Insufficient stock' });
       product.quantity -= quantity;
       await product.save();
-      
-      // Create automatic Stock Out movement
+
       await createStockMovement(
         product._id,
         product.name,
@@ -123,7 +138,7 @@ exports.updateStock = async (req, res) => {
     // Check for low stock and create notifications
     const managers = await User.find({ role: { $in: ['Admin', 'Manager'] } });
     for (const manager of managers) {
-      await alertController.checkAndNotifyLowStock(manager._id, id, product.quantity);
+      await alertController.checkAndNotifyLowStock(manager._id, product._id, product.quantity);
     }
 
     res.json({ msg: 'Stock updated', newQuantity: product.quantity });

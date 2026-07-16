@@ -3,25 +3,13 @@ const router = express.Router();
 const Product = require('../models/Product');
 const productController = require('../controllers/productController');
 const alertController = require('../controllers/alertController');
-const auth = require('../middleware/auth'); // Middleware for token validation
-
-// Middleware wrapper for authorize
-const authorize = (roles) => {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ msg: 'User not authenticated' });
-    }
-    console.log('User role:', req.user.role, 'Required roles:', roles);
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ msg: `Access denied. Your role '${req.user.role}' is not in [${roles.join(', ')}]` });
-    }
-    next();
-  };
-};
+const auth = require('../middleware/auth');
+const { authorize } = require('../middleware/auth');
+const { validateProduct, handleValidationErrors } = require('../middleware/validation');
 
 // @route   POST api/products/add
 // @desc    Add a new product
-router.post('/add', auth, authorize(['PurchaseStaff', 'Manager']), productController.addProduct);
+router.post('/add', auth, authorize(['PurchaseStaff', 'Manager']), validateProduct, handleValidationErrors, productController.addProduct);
 
 // @route   GET api/products
 // @desc    Get all products
@@ -47,7 +35,7 @@ router.put('/update-stock', auth, productController.updateStock);
 
 // @route   PUT api/products/:id
 // @desc    Update product details
-router.put('/:id', auth, authorize(['Admin', 'Manager', 'PurchaseStaff', 'SalesStaff']), productController.updateProduct);
+router.put('/:id', auth, authorize(['Admin', 'Manager', 'PurchaseStaff', 'SalesStaff']), validateProduct, handleValidationErrors, productController.updateProduct);
 
 // @route   DELETE api/products/:id
 // @desc    Delete product by MongoDB _id

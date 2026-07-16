@@ -12,4 +12,8 @@ const SupplierSchema = new mongoose.Schema({
     createdAt: { type: Date, default: Date.now }
 });
 
+// Indexes for performance
+SupplierSchema.index({ name: 1 });
+SupplierSchema.index({ supplierId: 1 });
+
 module.exports = mongoose.model('Supplier', SupplierSchema);

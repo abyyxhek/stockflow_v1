@@ -2,20 +2,8 @@ const express = require('express');
 const router = express.Router();
 const { generateReport } = require('../controllers/reportController');
 const auth = require('../middleware/auth');
+const { authorize } = require('../middleware/auth');
 const Product = require('../models/Product');
-
-// Middleware wrapper for authorize
-const authorize = (roles) => {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ msg: 'User not authenticated' });
-    }
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ msg: 'Access denied' });
-    }
-    next();
-  };
-};
 
 // @route   POST api/reports/generate
 // @desc    Generate a new stock report (Manager Activity)

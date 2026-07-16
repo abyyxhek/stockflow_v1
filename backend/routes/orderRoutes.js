@@ -1,21 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
+const { authorize } = require('../middleware/auth');
 const orderController = require('../controllers/orderController');
-
-// Middleware wrapper for authorize
-const authorize = (roles) => {
-  return (req, res, next) => {
-    if (!req.user) {
-      return res.status(401).json({ msg: 'User not authenticated' });
-    }
-    console.log('User role:', req.user.role, 'Required roles:', roles);
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ msg: `Access denied. Your role '${req.user.role}' is not in [${roles.join(', ')}]` });
-    }
-    next();
-  };
-};
 
 // Create a new order (admin, manager, and sales staff can create orders)
 router.post('/', auth, authorize(['Admin', 'Manager', 'SalesStaff']), orderController.createOrder);

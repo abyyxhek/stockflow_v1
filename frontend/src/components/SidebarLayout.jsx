@@ -26,7 +26,7 @@ const SidebarLayout = ({ children }) => {
     { path: '/customer', icon: <ShoppingCart size={20} />, label: 'Shop', roles: ['Customer'] },
     { path: '/profile-staff', icon: <User size={20} />, label: 'My Profile', roles: ['Admin', 'Manager', 'PurchaseStaff'] },
     { path: '/users', icon: <Users size={20} />, label: 'Users', roles: ['Admin'] },
-    { path: '/admin-orders', icon: <PackageCheck size={20} />, label: 'Customer Orders', roles: [] },
+    { path: '/admin-orders', icon: <PackageCheck size={20} />, label: 'Customer Orders', roles: ['Admin'] },
     { path: '/reports', icon: <BarChart3 size={20} />, label: 'Reports', roles: ['Admin', 'Manager'] },
     // Sales Management
     { path: '/sales-management', icon: <TrendingUp size={20} />, label: 'Sales Management', roles: ['Manager'] },

@@ -382,11 +382,11 @@ const Dashboard = () => {
             color="linear-gradient(135deg, #8b5cf6 0%, #a855f7 100%)"
           />
           <QuickAction 
-            icon={<ShoppingCart size={20} />} 
-            label="New Order" 
-            onClick={() => navigate('/sales-billing')}
-            color="linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%)"
-          />
+             icon={<ShoppingCart size={20} />} 
+             label="New Order" 
+             onClick={() => navigate('/sales')}
+             color="linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%)"
+           />
           <QuickAction 
             icon={<UserPlus size={20} />} 
             label="Add User" 
@@ -406,11 +406,11 @@ const Dashboard = () => {
             color="linear-gradient(135deg, #ec4899 0%, #f43f5e 100%)"
           />
           <QuickAction 
-            icon={<Settings size={20} />} 
-            label="Settings" 
-            onClick={() => navigate('/profile')}
-            color="linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)"
-          />
+             icon={<Settings size={20} />} 
+             label="Settings" 
+             onClick={() => navigate('/profile-staff')}
+             color="linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)"
+           />
         </div>
       </div>
 

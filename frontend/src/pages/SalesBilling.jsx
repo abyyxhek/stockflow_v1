@@ -10,6 +10,7 @@ import autoTable from 'jspdf-autotable';
 import API from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { fetchWithRetry } from '../utils/retry';
 import './SalesBilling.css';
 
 const SalesBilling = ({ initialTab = 'billing' }) => {
@@ -55,23 +56,6 @@ const SalesBilling = ({ initialTab = 'billing' }) => {
     fetchProducts();
     fetchSalesHistory();
   }, []);
-
-  // Retry helper function with exponential backoff
-  const fetchWithRetry = async (fn, retries = 3, delay = 1000) => {
-    for (let i = 0; i < retries; i++) {
-      try {
-        return await fn();
-      } catch (err) {
-        if (err.response?.status === 429 && i < retries - 1) {
-          const waitTime = delay * Math.pow(2, i);
-          console.log(`Rate limited, retrying in ${waitTime}ms...`);
-          await new Promise(resolve => setTimeout(resolve, waitTime));
-        } else {
-          throw err;
-        }
-      }
-    }
-  };
 
   const fetchProducts = async () => {
     setLoading(true);
@@ -432,9 +416,9 @@ const SalesBilling = ({ initialTab = 'billing' }) => {
     <div className="sales-billing-container" style={{ background: theme.bg, minHeight: '100vh' }}>
       {/* Toast Notification */}
       {showSuccessToast && (
-        <div className={`toast-notification ${toastMessage.includes('error') ? 'error' : ''}`}>
+        <div className={`toast-notification ${toastMessage?.includes('error') ? 'error' : ''}`}>
           <div className="toast-content">
-            {toastMessage.includes('error') ? <AlertCircle size={20} /> : <CheckCircle size={20} />}
+            {toastMessage?.includes('error') ? <AlertCircle size={20} /> : <CheckCircle size={20} />}
             <span>{toastMessage}</span>
           </div>
         </div>

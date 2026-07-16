@@ -1,8 +1,8 @@
 const mongoose = require('mongoose');
 
 const UserSchema = new mongoose.Schema({
-  userId: { type: String, required: true, unique: true }, 
-  username: { type: String, required: true, unique: true }, 
+  userId: { type: String, required: true, unique: true },
+  username: { type: String, required: true, unique: true },
   password: { type: String, required: true },
   email: { type: String, default: null, sparse: true },
   phone: { type: String, default: null, sparse: true },
@@ -18,9 +18,13 @@ const UserSchema = new mongoose.Schema({
     enum: ['Admin', 'Manager', 'SalesStaff', 'PurchaseStaff', 'Customer'],
     required: true 
   },
-  // Password reset fields
   resetPasswordToken: { type: String, default: null },
   resetPasswordExpires: { type: Date, default: null }
-}, { strict: false }); // Allow additional fields
+}, { strict: false });
+
+// Indexes for performance
+UserSchema.index({ username: 1 });
+UserSchema.index({ role: 1 });
+UserSchema.index({ email: 1 });
 
 module.exports = mongoose.model('User', UserSchema);

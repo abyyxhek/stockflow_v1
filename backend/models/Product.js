@@ -15,4 +15,13 @@ const ProductSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 
+// Indexes for performance
+ProductSchema.index({ productId: 1 });
+ProductSchema.index({ name: 1 });
+ProductSchema.index({ category: 1 });
+ProductSchema.index({ supplierId: 1 });
+ProductSchema.index({ quantity: 1 });
+ProductSchema.index({ expireDate: 1 });
+ProductSchema.index({ isFoodProduct: 1 });
+
 module.exports = mongoose.model('Product', ProductSchema);

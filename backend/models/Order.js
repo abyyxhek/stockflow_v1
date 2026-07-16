@@ -60,4 +60,11 @@ const OrderSchema = new mongoose.Schema({
   }]
 });
 
+// Indexes for performance
+OrderSchema.index({ orderId: 1 });
+OrderSchema.index({ customerId: 1 });
+OrderSchema.index({ status: 1 });
+OrderSchema.index({ orderDate: -1 });
+OrderSchema.index({ paymentStatus: 1 });
+
 module.exports = mongoose.model('Order', OrderSchema);

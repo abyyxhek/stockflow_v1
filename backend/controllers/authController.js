@@ -4,13 +4,10 @@ const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
-// Get JWT secret - throws error if not configured (security best practice)
-const getJwtSecret = () => {
-  if (!process.env.JWT_SECRET) {
-    throw new Error('JWT_SECRET environment variable is required but not set');
-  }
-  return process.env.JWT_SECRET;
-};
+// Validate JWT_SECRET is configured
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET environment variable is required but not set');
+}
 
 // Generate a unique user ID
 const generateUserId = (role) => {
@@ -211,11 +208,11 @@ exports.login = async (req, res) => {
         }
 
         // Generate JWT Token with user role for frontend access control
-        const payload = { user: { id: user.id, role: user.role } };
+        const payload = { user: { id: user.id, role: user.role, username: user.username } };
 
         jwt.sign(
             payload,
-            getJwtSecret(),
+            process.env.JWT_SECRET,
             { expiresIn: '1h' },
             (err, token) => {
                 if (err) throw err;
@@ -225,7 +222,8 @@ exports.login = async (req, res) => {
                         username: user.username, 
                         role: user.role,
                         _id: user.id,
-                        id: user.id
+                        id: user.id,
+                        email: user.email
                     } 
                 });
             }
@@ -264,14 +262,19 @@ exports.forgotPassword = async (req, res) => {
             emailUser === 'your-email@gmail.com' || 
             emailPass === 'your-app-password' ||
             emailPass === '') {
-            // Return reset link for testing (fallback when email not configured)
+            // In production, require email configuration
+            if (process.env.NODE_ENV === 'production') {
+              return res.status(500).json({ 
+                msg: 'Email service not configured. Please contact administrator.' 
+              });
+            }
+            // Development fallback - log to console only
             console.log('===========================================');
-            console.log('PASSWORD RESET LINK (Testing - Email Not Configured):');
+            console.log('PASSWORD RESET LINK (Development Only):');
             console.log(resetUrl);
             console.log('===========================================');
             return res.json({ 
-                msg: 'Password reset link generated (check server console)',
-                resetLink: resetUrl // For testing purposes
+              msg: 'Password reset link generated (email service not configured in development)'
             });
         }
 
@@ -315,14 +318,19 @@ exports.forgotPassword = async (req, res) => {
             res.json({ msg: 'Password reset email sent successfully' });
         } catch (emailError) {
             console.error('Email error:', emailError.message);
-            // Return reset link as fallback
+            // In production, don't expose reset link
+            if (process.env.NODE_ENV === 'production') {
+              return res.status(500).json({ 
+                msg: 'Failed to send password reset email. Please try again later.' 
+              });
+            }
+            // Development fallback
             console.log('===========================================');
-            console.log('PASSWORD RESET LINK (Email Failed):');
+            console.log('PASSWORD RESET LINK (Email Failed - Development):');
             console.log(resetUrl);
             console.log('===========================================');
             return res.json({ 
-                msg: 'Email failed to send (check server console for link)',
-                resetLink: resetUrl
+                msg: 'Email failed to send (check server console for link in development)'
             });
         }
     } catch (err) {

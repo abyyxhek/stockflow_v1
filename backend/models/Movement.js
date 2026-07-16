@@ -8,4 +8,10 @@ const MovementSchema = new mongoose.Schema({
   date: { type: Date, default: Date.now }
 });
 
+// Indexes for performance
+MovementSchema.index({ productId: 1 });
+MovementSchema.index({ type: 1 });
+MovementSchema.index({ date: -1 });
+MovementSchema.index({ recordedBy: 1 });
+
 module.exports = mongoose.model('Movement', MovementSchema);

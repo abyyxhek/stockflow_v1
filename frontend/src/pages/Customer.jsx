@@ -290,10 +290,10 @@ const Customer = () => {
           <div className="navbar-actions">
             {user ? (
               <div className="user-menu">
-                <div className="user-info" onClick={() => navigate('/profile')}>
-                  <span className="user-greeting">Hello, {user.name?.split(' ')[0] || 'User'}</span>
-                  <span className="user-account">Account</span>
-                </div>
+                 <div className="user-info" onClick={() => navigate('/profile')}>
+                   <span className="user-greeting">Hello, {user.username?.split(' ')[0] || 'User'}</span>
+                   <span className="user-account">Account</span>
+                 </div>
                 <button className="cart-button" onClick={() => navigate('/cart')}>
                   <ShoppingCart size={22} />
                   {cartItemCount > 0 && <span className="cart-count">{cartItemCount}</span>}
